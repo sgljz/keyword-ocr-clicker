@@ -1,4 +1,4 @@
-# 攻防自动排队助手-OCR版
+# 攻防自动排队-聊天窗口获取官方公告版-Rust
 
 ![Rust](https://img.shields.io/badge/Rust-2021-orange?logo=rust)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows)
@@ -28,9 +28,9 @@
 
 | 项目 | 说明 |
 |---|---|
-| 附件名 | `GF-Queue-Helper-OCR-v1.0.0.exe`（中文全称「攻防自动排队助手-OCR版.exe」；因 GitHub 附件名会剥离中文，发布采用 ASCII 名称） |
+| 附件名 | `GF-Auto-Queue-Rust-v1.0.0.exe`（中文全称「攻防自动排队-聊天窗口获取官方公告版-Rust.exe」；因 GitHub 附件名会剥离中文，发布采用 ASCII 名称） |
 | 运行环境 | Windows 10 / 11，系统自带中文 OCR 语言包（`zh-Hans-CN`）；无需 .NET、无需安装 Python |
-| 使用方式 | 单文件免安装，内嵌自定义图标，约 776KB；拷贝到任意 Win10/11 电脑直接运行，**不带 ini**，换机需重新框选区域与抓取坐标 |
+| 使用方式 | 单文件免安装，内嵌自定义图标，约 762KB；拷贝到任意 Win10/11 电脑直接运行，**不带 ini**，换机需重新框选区域与抓取坐标 |
 
 ## 使用方法
 
@@ -58,8 +58,8 @@ build.cmd
 
 | 命令 | 用途 |
 |---|---|
-| `攻防自动排队助手-OCR版.exe --e2e` | 端到端自检：关键字归一化、亮度初筛、合成黄字公告经真实系统 OCR 命中、复用截屏缓冲；结果写 `e2e.log` |
-| `攻防自动排队助手-OCR版.exe --smoke` | 界面冒烟：EDIT 焦点/读写（`INPUT=OK`）、`WS_CLIPCHILDREN`（`CLIP=OK`）、等比缩放（`RESIZE=OK`）、日志字号固定（`LOGFONT=OK`）、钩子安装/卸载（`HOOK=OK`）；生成 `smoke.png` / `smoke.log` |
+| `攻防自动排队-聊天窗口获取官方公告版-Rust.exe --e2e` | 端到端自检：关键字归一化、亮度初筛、合成黄字公告经真实系统 OCR 命中、复用截屏缓冲；结果写 `e2e.log` |
+| `攻防自动排队-聊天窗口获取官方公告版-Rust.exe --smoke` | 界面冒烟：EDIT 焦点/读写（`INPUT=OK`）、`WS_CLIPCHILDREN`（`CLIP=OK`）、等比缩放（`RESIZE=OK`）、日志字号固定（`LOGFONT=OK`）、钩子安装/卸载（`HOOK=OK`）；生成 `smoke.png` / `smoke.log` |
 
 ## 项目结构
 
