@@ -12,3 +12,7 @@ smoke.png
 
 # 本地说明，不上传 GitHub
 项目说明.md
+
+# 第三方运行库与模型（tools/fetch_assets.py 按固定 SHA-256 拉取）
+/assets/
+__pycache__/

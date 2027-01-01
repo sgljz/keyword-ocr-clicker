@@ -17,6 +17,10 @@ if not exist "%CARGO_HOME%\bin\cargo.exe" (
   exit /b 1
 )
 
+echo [*] Checking embedded assets (onnxruntime.dll + PP-OCR models)...
+"%PY%" "tools\fetch_assets.py"
+if errorlevel 1 ( echo [ERROR] assets check failed & exit /b 1 )
+
 echo [*] Generating icon.ico...
 "%PY%" "tools\make_icon.py"
 if errorlevel 1 ( echo [ERROR] icon generation failed & exit /b 1 )
@@ -31,13 +35,16 @@ cargo build --release
 if errorlevel 1 ( echo [ERROR] cargo build failed & exit /b 1 )
 
 echo [*] Installing Chinese-named exe...
-set "PKG=攻防自动排队-聊天窗口获取官方公告版-Rust-v1.0.0"
+set "PKG=攻防自动排队-聊天窗口获取官方公告版-Rust-v1.1.0"
+set "EXE=攻防自动排队-聊天窗口获取官方公告版-Rust.exe"
 if not exist "%PKG%" mkdir "%PKG%"
 if exist "%PKG%\GfQueueHelperV2.ini" del /Q "%PKG%\GfQueueHelperV2.ini"
-copy /Y "%CARGO_TARGET_DIR%\release\gf_queue_helper_v2_rust.exe" "攻防自动排队助手-OCR版.exe" >nul
+if exist "攻防自动排队助手-OCR版.exe" del /Q "攻防自动排队助手-OCR版.exe"
+if exist "%PKG%\攻防自动排队助手-OCR版.exe" del /Q "%PKG%\攻防自动排队助手-OCR版.exe"
+copy /Y "%CARGO_TARGET_DIR%\release\gf_queue_helper_v2_rust.exe" "%EXE%" >nul
 if errorlevel 1 ( echo [ERROR] copy failed & exit /b 1 )
-copy /Y "%CARGO_TARGET_DIR%\release\gf_queue_helper_v2_rust.exe" "%PKG%\攻防自动排队助手-OCR版.exe" >nul
+copy /Y "%CARGO_TARGET_DIR%\release\gf_queue_helper_v2_rust.exe" "%PKG%\%EXE%" >nul
 if errorlevel 1 ( echo [ERROR] copy failed & exit /b 1 )
 
-echo [OK] %PKG%\攻防自动排队助手-OCR版.exe
+echo [OK] %PKG%\%EXE%
 endlocal

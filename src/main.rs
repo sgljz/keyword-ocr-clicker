@@ -6,6 +6,7 @@ mod e2e;
 mod keyword;
 mod listen;
 mod ocr;
+mod ocr_win;
 mod png;
 mod region;
 mod screen;
@@ -45,7 +46,7 @@ fn main() {
         }
         unsafe {
             let t = wide(&msg);
-            let c = wide("攻防自动排队助手-OCR版");
+            let c = wide(ui::APP_NAME);
             MessageBoxW(ptr::null_mut(), t.as_ptr(), c.as_ptr(), 0x0000_0010);
         }
         msg.clear();

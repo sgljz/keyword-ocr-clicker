@@ -10,12 +10,14 @@ use std::time::{Duration, Instant};
 
 use crate::config::AppConfig;
 use crate::keyword;
-use crate::listen::{self, ListenOutcome, ListenParams, Notifier, UiSnapshot};
+use crate::listen::{self, ListenHooks, ListenOutcome, ListenParams, Notifier, UiSnapshot};
 use crate::ocr::OcrBridge;
 use crate::png;
 use crate::region;
 use crate::screen::MemoryCanvas;
 use crate::win32::*;
+
+pub const APP_NAME: &str = "攻防自动排队-聊天窗口获取官方公告版-Rust";
 
 const PROMPT_DEFAULT: &str = "开始监听后：框内出现含关键字的公告 → 立即点击【确定】→ 自动停止";
 
@@ -138,7 +140,7 @@ impl Layout {
         let in1 = |x, y, w, h| r(c1.0 + x, c1.1 + y, w, h);
         let in2 = |x, y, w, h| r(c2.0 + x, c2.1 + y, w, h);
         Self {
-            title: r(22, 8, 300, 30), sub: r(24, 40, 690, 20),
+            title: r(22, 8, 700, 30), sub: r(24, 40, 690, 20),
             card1: r(c1.0, c1.1, 692, 116),
             state_cap: in1(14, 8, 200, 18),
             state: in1(14, 26, 320, 44),
@@ -232,7 +234,7 @@ impl MainForm {
             cached_state: String::new(), cached_prompt: String::new(), cached_ocr: String::new(),
         };
         form.log("就绪。步骤：① 框选喊话区域（过滤后为空白的那块聊天框） → ② 抓取确定键（5 秒倒计时） → 填关键字 → ③ 开始监听。");
-        form.log("监听开始时会自动初始化系统 OCR（首次约 1-2 秒）；监听期间保持游戏画面可见、不遮挡框选区域。");
+        form.log("监听开始时会自动加载内置 OCR 引擎（PP-OCR，离线运行，首次约 0.3 秒）；监听期间保持游戏画面可见、不遮挡框选区域。");
         form.sync_labels();
         form
     }
@@ -461,6 +463,7 @@ impl MainForm {
             rect, norm_keyword: norm_kw, click_x: x, click_y: y,
             count, interval_ms: interval as u32,
             ocr: Arc::clone(&self.ocr),
+            hooks: ListenHooks::real(),
         };
         let flag = Arc::clone(&self.running_flag);
         let ui = Arc::clone(&self.ui_state);
@@ -476,7 +479,7 @@ impl MainForm {
     fn warn(&self, msg: &str) {
         unsafe {
             let t = wide(msg);
-            let c = wide("攻防自动排队助手-OCR版");
+            let c = wide(APP_NAME);
             MessageBoxW(self.hwnd, t.as_ptr(), c.as_ptr(), 0x0000_0040);
         }
     }
@@ -561,7 +564,7 @@ impl MainForm {
                 }
                 Ok(ListenOutcome::Failed(e)) | Ok(ListenOutcome::Error(e)) => {
                     self.log(&format!("监听失败：{}", e));
-                    self.warn(&format!("监听失败：\n{}\n\n请确认：① 系统为中文 Windows 11（自带中文 OCR）；② 关键字/框选区域正常。", e));
+                    self.warn(&format!("监听失败：\n{}\n\n请确认：① 关键字/框选区域正常；② 程序文件未被安全软件拦截（内置 OCR 引擎在临时目录解包运行库）。", e));
                 }
                 Ok(ListenOutcome::Stopped) => self.log("监听已停止，未触发。"),
                 Err(_) => self.log("监听线程异常退出。"),
@@ -581,7 +584,7 @@ impl MainForm {
             FillRect(dc, &make_rect(0, 0, cw, ch), bg);
             DeleteObject(bg);
 
-            draw(dc, self.fonts.title, "GF 自动排队助手 V2", &l.title, rgb(30, 36, 46), DT_LEFT);
+            draw(dc, self.fonts.title, APP_NAME, &l.title, rgb(30, 36, 46), DT_LEFT);
             draw(dc, self.fonts.sub, "剑网三 · 攻防排队 · 系统喊话关键字触发（OCR 识别）→ 自动点击游戏内【确定】",
                 &l.sub, rgb(110, 118, 130), DT_LEFT);
 
@@ -612,7 +615,7 @@ impl MainForm {
             draw(dc, self.fonts.normal, "点击间隔(ms)", &l.interval_label, rgb(30, 36, 46), DT_LEFT);
             if draw_edits { self.edit(dc, &l.interval_edit, &self.interval_text, false); }
             draw(dc, self.fonts.cap, "命中后连点 N 次，间隔为两次点击起点的间隔", &l.click_hint, rgb(120, 126, 138), DT_LEFT);
-            draw(dc, self.fonts.cap, "关键字与 OCR 文本比较时忽略空格、标点；OCR 用 Windows 自带中文识别（中文 Win11 默认可用）。",
+            draw(dc, self.fonts.cap, "关键字与 OCR 文本比较时忽略空格、标点；内置 PP-OCR 离线识别（快路径 + 复核双引擎），命中即点。",
                 &l.note, rgb(120, 126, 138), DT_LEFT);
 
             self.button(dc, &l.btn_select, "① 框选喊话区域", Button::Select, false);
@@ -898,7 +901,7 @@ pub fn run(ini_path: PathBuf, smoke: bool) -> i32 {
         MAIN_INIT_PARAM.with(|c| c.set(&mut *form as *mut MainForm as *mut c_void));
         let w = (740.0 * form.f).round() as i32;
         let h = (604.0 * form.f).round() as i32;
-        let hwnd = CreateWindowExW(0, cls.as_ptr(), wide("攻防自动排队助手-OCR版").as_ptr(),
+        let hwnd = CreateWindowExW(0, cls.as_ptr(), wide(APP_NAME).as_ptr(),
             WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, 100, 100, w, h,
             ptr::null_mut(), ptr::null_mut(), hinst, ptr::null_mut());
         if hwnd.is_null() { return 1; }

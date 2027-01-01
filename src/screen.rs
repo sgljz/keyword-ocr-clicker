@@ -6,6 +6,21 @@ use crate::win32::*;
 // GDI 对象由单个线程独占使用，允许随所有权转移到初筛线程。
 unsafe impl Send for ScreenCapture {}
 
+/// 截屏帧来源抽象：生产环境是 GDI 截屏，--e2e 用合成帧源走同一条监听流水线。
+pub trait FrameSource: Send {
+    fn grab(&self, x: i32, y: i32) -> bool;
+    fn bgra(&self) -> &[u8];
+    fn w(&self) -> usize;
+    fn h(&self) -> usize;
+}
+
+impl FrameSource for ScreenCapture {
+    fn grab(&self, x: i32, y: i32) -> bool { ScreenCapture::grab(self, x, y) }
+    fn bgra(&self) -> &[u8] { ScreenCapture::bgra(self) }
+    fn w(&self) -> usize { self.w }
+    fn h(&self) -> usize { self.h }
+}
+
 pub struct ScreenCapture {
     desktop: HDC,
     dc: HDC,
@@ -71,10 +86,6 @@ impl ScreenCapture {
     pub fn bgra(&self) -> &[u8] {
         unsafe { std::slice::from_raw_parts(self.bits, self.w * self.h * 4) }
     }
-
-    pub fn bright_count(&self, lum_threshold: u32) -> usize {
-        count_bright_bgra(self.bgra(), lum_threshold)
-    }
 }
 
 pub fn count_bright_bgra(bgra: &[u8], lum_threshold: u32) -> usize {
@@ -86,6 +97,23 @@ pub fn count_bright_bgra(bgra: &[u8], lum_threshold: u32) -> usize {
         }
     }
     count
+}
+
+/// 一次扫描同时得到亮像素数与画面签名（亮像素位置哈希），用于「内容是否变化」判定。
+pub fn bright_count_and_sig(bgra: &[u8], lum_threshold: u32) -> (usize, u64) {
+    let mut count = 0usize;
+    let mut sig = 0xcbf29ce484222325u64;
+    for (i, px) in bgra.chunks_exact(4).enumerate() {
+        let lum = (px[2] as u32 * 77 + px[1] as u32 * 150 + px[0] as u32 * 29) >> 8;
+        if lum >= lum_threshold {
+            count += 1;
+            if i & 3 == 0 {
+                sig ^= i as u64;
+                sig = sig.wrapping_mul(0x100000001b3);
+            }
+        }
+    }
+    (count, sig)
 }
 
 impl Drop for ScreenCapture {

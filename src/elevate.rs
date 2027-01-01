@@ -25,7 +25,7 @@ pub fn ensure_admin() {
         sei.nShow = SW_SHOWNORMAL;
         if ShellExecuteExW(&mut sei) == FALSE {
             let msg = wide("本程序需要管理员权限运行（用于向游戏窗口注入点击）。请在 UAC 提示中点击“是”。");
-            let cap = wide("攻防自动排队助手-OCR版");
+            let cap = wide(crate::ui::APP_NAME);
             MessageBoxW(ptr::null_mut(), msg.as_ptr(), cap.as_ptr(), 0x0000_0040);
         }
         std::process::exit(0);
