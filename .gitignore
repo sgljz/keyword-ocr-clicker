@@ -6,3 +6,6 @@ smoke.png
 *.tmp
 /target/
 *.miora
+
+# 编译结果走 Release，不进仓库
+*.exe
