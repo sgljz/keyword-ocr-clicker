@@ -54,7 +54,6 @@ build.cmd
 | `tools\` | 自定义多尺寸 ICO 生成脚本、windres 预处理器与资源文件 |
 | `Cargo.toml` / `Cargo.lock` | 依赖声明（仅微软官方 `windows` crate，其余为标准库与 Win32 FFI） |
 | `build.cmd` | 一键构建 |
-| `项目说明.md` | 本地现行说明（与本文同源） |
 | `.gitignore` | 排除本机 ini、临时日志/截图、编译目录与 `*.exe`（结果走 Release，不进仓库） |
 
 ## 已知边界

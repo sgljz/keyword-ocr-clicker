@@ -9,3 +9,6 @@ smoke.png
 
 # 编译结果走 Release，不进仓库
 *.exe
+
+# 本地说明，不上传 GitHub
+项目说明.md
