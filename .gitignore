@@ -1,0 +1,8 @@
+# 本机专属配置与运行时产物，不提交
+*.ini
+e2e.log
+smoke.log
+smoke.png
+*.tmp
+/target/
+*.miora

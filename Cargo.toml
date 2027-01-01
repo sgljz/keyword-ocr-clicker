@@ -1,0 +1,25 @@
+[package]
+name = "gf_queue_helper_v2_rust"
+version = "2.0.0"
+edition = "2021"
+
+[[bin]]
+name = "gf_queue_helper_v2_rust"
+path = "src/main.rs"
+
+[dependencies]
+windows = { version = "0.101.0", features = [
+    "Foundation",
+    "Globalization",
+    "Graphics_Imaging",
+    "Media_Ocr",
+    "Storage_Streams",
+    "Win32_Foundation",
+    "Win32_System_Com",
+] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
