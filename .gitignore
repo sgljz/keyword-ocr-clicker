@@ -6,6 +6,7 @@ smoke.png
 *.tmp
 /target/
 *.miora
+build.local.cmd
 
 # 编译结果走 Release，不进仓库
 *.exe

@@ -57,6 +57,8 @@ build.cmd
 
 > 若使用 GNU 工具链且项目路径含中文，请将 `CARGO_TARGET_DIR` 指向纯 ASCII 目录：`dlltool.exe` 无法正确处理中文路径下的导入库生成。
 
+`build.cmd` 默认使用系统 PATH 中的 `cargo`、`windres` 与 `python`；也可设置环境变量 `DEPEND` 指向自定义工具链根目录（内含 `rustup\`、`cargo\`、`tools\msys2-binutils\`），脚本会自动配置 `RUSTUP_HOME`、`CARGO_HOME`、`CARGO_TARGET_DIR` 与 `PATH`。
+
 第三方组件：ONNX Runtime 1.32.0（MIT，许可见 `assets/LICENSE.onnxruntime.txt` 与 `ThirdPartyNotices.onnxruntime.txt`）；PP-OCRv6 rec tiny / PP-OCRv4 rec 模型（Apache-2.0，来自 PaddleOCR / RapidOCR 发布）。
 
 ## 自检

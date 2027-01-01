@@ -3,17 +3,21 @@ chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
 
-set "DEPEND=E:\Code\workbuddy\WorkbuddyDepend"
+set "PY=python"
+set "WINDRES=windres"
+
+if not defined DEPEND goto :depend_ready
+for %%I in ("%DEPEND%") do set "DEPEND=%%~fI"
 set "RUSTUP_HOME=%DEPEND%\rustup"
 set "CARGO_HOME=%DEPEND%\cargo"
-set "CARGO_TARGET_DIR=%DEPEND%\build\gfq_v2_rust"
+if not defined CARGO_TARGET_DIR set "CARGO_TARGET_DIR=%DEPEND%\build\gfq_v2_rust"
 set "PATH=%DEPEND%\cargo\bin;%DEPEND%\tools\msys2-binutils\mingw64\bin;%PATH%"
-set "PY=%USERPROFILE%\.workbuddy\binaries\python\versions\3.13.12\python.exe"
-if not exist "%PY%" set "PY=python"
 set "WINDRES=%DEPEND%\tools\msys2-binutils\mingw64\bin\windres.exe"
+:depend_ready
 
-if not exist "%CARGO_HOME%\bin\cargo.exe" (
-  echo [ERROR] Rust toolchain not found
+where cargo.exe >nul 2>nul
+if errorlevel 1 (
+  echo [ERROR] cargo not found. Install Rust ^(stable, x86_64-pc-windows-gnu^) or set DEPEND to a toolchain root.
   exit /b 1
 )
 
