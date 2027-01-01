@@ -33,13 +33,13 @@
 
 ## 构建与自检
 
-工具链位于 `E:\Code\workbuddy\WorkbuddyDepend\cargo\bin`（不在默认 PATH），编译输出固定到纯 ASCII 路径 `E:\Code\workbuddy\WorkbuddyDepend\build\gfq_v2_rust`（GNU 工具链 `dlltool.exe` 不支持中文路径）。
+确保本机已安装 Rust 工具链（Win10/11）与 Python 3（用于生成图标）。`build.cmd` 会自动生成图标资源、编译 release，并输出中文 exe 与 `攻防自动排队-聊天窗口获取官方公告版-Rust-v1.0.0\` 运行包。
+
+> 若使用 GNU 工具链且项目路径含中文，请将 `CARGO_TARGET_DIR` 指向纯 ASCII 目录：`dlltool.exe` 无法正确处理中文路径下的导入库生成。
 
 ```bat
 build.cmd
 ```
-
-一键生成图标资源、编译 release，并输出中文 exe 与 `攻防自动排队-聊天窗口获取官方公告版-Rust-v1.0.0\` 运行包。
 
 | 命令 | 用途 |
 |---|---|
