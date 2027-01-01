@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""生成「攻防自动排队助手-OCR版」多尺寸 ICO（纯标准库，无第三方依赖）。"""
+"""生成「关键词识别自动点击」多尺寸 ICO（纯标准库，无第三方依赖）。"""
 import math
 import os
 import struct

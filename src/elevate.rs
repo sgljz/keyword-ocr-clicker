@@ -3,7 +3,7 @@ use std::ptr;
 
 use crate::win32::*;
 
-/// 模拟键鼠需管理员权限才能作用于以管理员运行的游戏窗口；非提权时用 runas 重启自身。
+/// 模拟键鼠需管理员权限才能作用于以管理员运行的目标窗口；非提权时用 runas 重启自身。
 pub fn ensure_admin() {
     unsafe {
         if IsUserAnAdmin() != FALSE { return; }
@@ -24,7 +24,7 @@ pub fn ensure_admin() {
         sei.lpParameters = par.as_ptr();
         sei.nShow = SW_SHOWNORMAL;
         if ShellExecuteExW(&mut sei) == FALSE {
-            let msg = wide("本程序需要管理员权限运行（用于向游戏窗口注入点击）。请在 UAC 提示中点击“是”。");
+            let msg = wide("本程序需要管理员权限运行（用于向目标窗口发送点击）。请在 UAC 提示中点击“是”。");
             let cap = wide(crate::ui::APP_NAME);
             MessageBoxW(ptr::null_mut(), msg.as_ptr(), cap.as_ptr(), 0x0000_0040);
         }

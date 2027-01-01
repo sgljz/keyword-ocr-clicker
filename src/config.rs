@@ -30,7 +30,7 @@ impl Default for AppConfig {
             region: Region::default(),
             click_x: -1,
             click_y: -1,
-            keyword: "攻防排队即将开始".to_string(),
+            keyword: "活动报名即将开始".to_string(),
             count: 3,
             interval: 60,
         }

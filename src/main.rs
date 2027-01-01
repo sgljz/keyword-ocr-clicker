@@ -19,9 +19,20 @@ use std::ptr;
 
 use crate::win32::*;
 
+const INI_NAME: &str = "KeywordClicker.ini";
+const LEGACY_INI_NAME: &str = "GfQueueHelperV2.ini";
+
 fn ini_path() -> PathBuf {
-    let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("GfQueueHelperV2.exe"));
-    exe.parent().unwrap_or_else(|| Path::new(".")).join("GfQueueHelperV2.ini")
+    let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("关键词识别自动点击.exe"));
+    let dir = exe.parent().unwrap_or_else(|| Path::new("."));
+    let new_path = dir.join(INI_NAME);
+    if !new_path.exists() {
+        let legacy = dir.join(LEGACY_INI_NAME);
+        if legacy.exists() && fs::rename(&legacy, &new_path).is_err() {
+            return legacy;
+        }
+    }
+    new_path
 }
 
 fn main() {
@@ -40,7 +51,7 @@ fn main() {
     std::panic::set_hook(Box::new(|info| {
         let mut msg = format!("{}", info);
         if let Ok(dir) = std::env::var("LOCALAPPDATA") {
-            let p = PathBuf::from(dir).join("GfQueueV2");
+            let p = PathBuf::from(dir).join("KeywordClicker");
             let _ = fs::create_dir_all(&p);
             let _ = fs::write(p.join("crash.log"), format!("{}\r\n", msg));
         }

@@ -1,4 +1,4 @@
-/// 与 C# 版 KeywordMatch 等价：只保留字母/数字/汉字，英文转小写。
+/// 关键字归一化：只保留字母/数字/汉字，英文转小写。
 pub fn normalize(s: &str) -> String {
     s.chars()
         .filter(|c| c.is_alphanumeric())
@@ -67,7 +67,7 @@ pub fn near_miss_threshold(normalized_keyword_len: usize) -> usize {
     (normalized_keyword_len / 5).max(1)
 }
 
-/// 「疑似命中」：文本与关键字高度形近但未精确包含（例如 OCR 把「排队」误识成「排邦队」）。
+/// 「疑似命中」：文本与关键字高度形近但未精确包含（例如 OCR 把「报名」误识成「报各」）。
 pub fn is_near_miss(ocr_text: &str, normalized_keyword: &str) -> bool {
     let l = normalized_keyword.chars().count();
     if l < 2 {

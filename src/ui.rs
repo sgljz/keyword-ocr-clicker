@@ -17,9 +17,9 @@ use crate::region;
 use crate::screen::MemoryCanvas;
 use crate::win32::*;
 
-pub const APP_NAME: &str = "攻防自动排队-聊天窗口获取官方公告版-Rust";
+pub const APP_NAME: &str = "关键词识别自动点击";
 
-const PROMPT_DEFAULT: &str = "开始监听后：框内出现含关键字的公告 → 立即点击【确定】→ 自动停止";
+const PROMPT_DEFAULT: &str = "开始监听后：框内出现含关键字的文字 → 立即点击目标位置 → 自动停止";
 
 thread_local! {
     static MAIN_INIT_PARAM: Cell<*mut c_void> = const { Cell::new(ptr::null_mut()) };
@@ -38,7 +38,7 @@ unsafe extern "system" fn esc_hook_proc(n_code: i32, w_param: WPARAM, l_param: L
             }
         }
     }
-    // 始终放行给游戏，ESC 由游戏自行处理
+    // 始终放行给目标窗口，ESC 由目标窗口自行处理
     CallNextHookEx(ptr::null_mut(), n_code, w_param, l_param)
 }
 
@@ -233,8 +233,8 @@ impl MainForm {
             logs: Vec::new(),
             cached_state: String::new(), cached_prompt: String::new(), cached_ocr: String::new(),
         };
-        form.log("就绪。步骤：① 框选喊话区域（过滤后为空白的那块聊天框） → ② 抓取确定键（5 秒倒计时） → 填关键字 → ③ 开始监听。");
-        form.log("监听开始时会自动加载内置 OCR 引擎（PP-OCR，离线运行，首次约 0.3 秒）；监听期间保持游戏画面可见、不遮挡框选区域。");
+        form.log("就绪。步骤：① 框选文字区域（过滤后为空白的那块） → ② 抓取目标位置（5 秒倒计时） → 填关键字 → ③ 开始监听。");
+        form.log("监听开始时会自动加载内置 OCR 引擎（PP-OCR，离线运行，首次约 0.3 秒）；监听期间保持目标画面可见、不遮挡框选区域。");
         form.sync_labels();
         form
     }
@@ -397,7 +397,7 @@ impl MainForm {
                 if let Some(r) = region::select_region() {
                     self.cfg.region = r;
                     self.save_config();
-                    self.log(&format!("已框选喊话区域：x={}, y={}, {}×{}。开始监听时请保持框内为空。",
+                    self.log(&format!("已框选文字区域：x={}, y={}, {}×{}。开始监听时请保持框内为空。",
                         r.x, r.y, r.w, r.h));
                 }
                 unsafe {
@@ -410,7 +410,7 @@ impl MainForm {
                 if self.running || self.grab_deadline.is_some() { return; }
                 self.grab_deadline = Some(Instant::now() + Duration::from_secs(5));
                 self.set_edits_enabled(false);
-                self.log("5 秒后记录鼠标位置：请把鼠标移到游戏内【确定】按钮上并保持不动。");
+                self.log("5 秒后记录鼠标位置：请把鼠标移到目标按钮上并保持不动。");
                 self.invalidate_non_edit();
             }
             Button::Start => self.start_listen(),
@@ -425,16 +425,16 @@ impl MainForm {
         if self.running { return; }
         self.save_config();
         if !self.cfg.has_region() {
-            self.warn("请先点击“① 框选喊话区域”，框住系统频道聊天区域（过滤后为空白的那块）。");
+            self.warn("请先点击“① 框选文字区域”，框住目标文字区域（过滤后为空白的那块）。");
             return;
         }
         if !self.cfg.has_click_point() {
-            self.warn("请先点击“② 抓取确定键”：点按钮后 5 秒内把鼠标移到游戏内【确定】按钮上并保持不动，倒计时结束自动记录坐标。");
+            self.warn("请先点击“② 抓取目标位置”：点按钮后 5 秒内把鼠标移到目标按钮上并保持不动，倒计时结束自动记录坐标。");
             return;
         }
         let kw = self.keyword_text.trim().to_string();
         if kw.is_empty() || keyword::normalize(&kw).is_empty() {
-            self.warn("请先填写关键字（例如：攻防排队即将开始，或 大富大贵）。\n关键字至少包含 1 个汉字、字母或数字，比较时忽略空格和标点。");
+            self.warn("请先填写关键字（例如：活动报名即将开始，或 开始报名）。\n关键字至少包含 1 个汉字、字母或数字，比较时忽略空格和标点。");
             return;
         }
         let norm_kw = keyword::normalize(&kw);
@@ -503,7 +503,7 @@ impl MainForm {
     fn prompt_text(&self) -> (String, COLORREF) {
         if let Some(deadline) = self.grab_deadline {
             let rem = (deadline - Instant::now()).as_secs_f64();
-            (format!("抓取确定键：{:.1} 秒后记录鼠标位置…", rem.max(0.0)), rgb(255, 140, 0))
+            (format!("抓取目标位置：{:.1} 秒后记录鼠标位置…", rem.max(0.0)), rgb(255, 140, 0))
         } else {
             (PROMPT_DEFAULT.to_string(), rgb(120, 126, 138))
         }
@@ -537,7 +537,7 @@ impl MainForm {
                         self.cfg.click_x = pt.x;
                         self.cfg.click_y = pt.y;
                         self.save_config();
-                        self.log(&format!("已记录确定键坐标：({}, {})（按钮 5 秒倒计时抓取）", pt.x, pt.y));
+                        self.log(&format!("已记录目标坐标：({}, {})（按钮 5 秒倒计时抓取）", pt.x, pt.y));
                     } else {
                         self.log("抓点失败：无法获取鼠标当前位置");
                     }
@@ -585,7 +585,7 @@ impl MainForm {
             DeleteObject(bg);
 
             draw(dc, self.fonts.title, APP_NAME, &l.title, rgb(30, 36, 46), DT_LEFT);
-            draw(dc, self.fonts.sub, "剑网三 · 攻防排队 · 系统喊话关键字触发（OCR 识别）→ 自动点击游戏内【确定】",
+            draw(dc, self.fonts.sub, "屏幕文字关键字触发（OCR 识别）→ 自动点击目标位置",
                 &l.sub, rgb(110, 118, 130), DT_LEFT);
 
             self.card(dc, &l.card1);
@@ -609,7 +609,7 @@ impl MainForm {
             self.card(dc, &l.card2);
             draw(dc, self.fonts.normal, "关键字", &l.kw_label, rgb(30, 36, 46), DT_LEFT);
             if draw_edits { self.edit(dc, &l.kw_edit, &self.keyword_text, false); }
-            draw(dc, self.fonts.cap, "例：大富大贵 / 攻防排队即将开始", &l.kw_hint, rgb(120, 126, 138), DT_LEFT);
+            draw(dc, self.fonts.cap, "例：开始报名 / 活动报名即将开始", &l.kw_hint, rgb(120, 126, 138), DT_LEFT);
             draw(dc, self.fonts.normal, "点击次数", &l.count_label, rgb(30, 36, 46), DT_LEFT);
             if draw_edits { self.edit(dc, &l.count_edit, &self.count_text, false); }
             draw(dc, self.fonts.normal, "点击间隔(ms)", &l.interval_label, rgb(30, 36, 46), DT_LEFT);
@@ -618,21 +618,21 @@ impl MainForm {
             draw(dc, self.fonts.cap, "关键字与 OCR 文本比较时忽略空格、标点；内置 PP-OCR 离线识别（快路径 + 复核双引擎），命中即点。",
                 &l.note, rgb(120, 126, 138), DT_LEFT);
 
-            self.button(dc, &l.btn_select, "① 框选喊话区域", Button::Select, false);
-            self.button(dc, &l.btn_grab, "② 抓取确定键", Button::Grab, false);
+            self.button(dc, &l.btn_select, "① 框选文字区域", Button::Select, false);
+            self.button(dc, &l.btn_grab, "② 抓取目标位置", Button::Grab, false);
             draw(dc, self.fonts.cap, "点击后 5 秒倒计时抓取", &l.grab_hint, rgb(120, 126, 138), DT_LEFT);
             self.button(dc, &l.btn_start, "③ 开始监听", Button::Start, true);
             self.button(dc, &l.btn_stop, "停止", Button::Stop, false);
 
             let reg = if self.cfg.has_region() {
-                format!("喊话区域：x={}, y={}, {}×{}",
+                format!("文字区域：x={}, y={}, {}×{}",
                     self.cfg.region.x, self.cfg.region.y, self.cfg.region.w, self.cfg.region.h)
-            } else { "喊话区域：未框选".to_string() };
+            } else { "文字区域：未框选".to_string() };
             draw(dc, self.fonts.normal, &reg, &l.lbl_region, rgb(30, 36, 46), DT_LEFT);
             let pt = if self.cfg.has_click_point() {
-                format!("确定键坐标：({}, {})（可重新抓取覆盖）", self.cfg.click_x, self.cfg.click_y)
+                format!("目标坐标：({}, {})（可重新抓取覆盖）", self.cfg.click_x, self.cfg.click_y)
             } else {
-                "确定键坐标：未设置 —— 点“② 抓取确定键”，5 秒内把鼠标移到游戏【确定】按钮上保持不动".to_string()
+                "目标坐标：未设置 —— 点“② 抓取目标位置”，5 秒内把鼠标移到目标按钮上保持不动".to_string()
             };
             draw(dc, self.fonts.normal, &pt, &l.lbl_click, rgb(30, 36, 46), DT_LEFT);
 
@@ -662,7 +662,7 @@ impl MainForm {
             }
 
             draw(dc, self.fonts.cap,
-                "需管理员权限运行；监听时游戏保持前台、窗口化 / 窗口化全屏；关键字选公告中固定且清晰的短语；OCR 非 100% 准确，先看“最近 OCR”核对。",
+                "需管理员权限运行；监听时目标窗口保持可见且不要遮挡框选区域；关键字选文本中固定且清晰的短语；OCR 非 100% 准确，先看“最近 OCR”核对。",
                 &l.footer, rgb(130, 136, 148), DT_LEFT);
         }
     }
@@ -883,7 +883,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, wp: WPARAM, lp: LPARAM)
 pub fn run(ini_path: PathBuf, smoke: bool) -> i32 {
     unsafe {
         let hinst = GetModuleHandleW(ptr::null());
-        let cls = wide("GfQueueV2Main");
+        let cls = wide("KeywordClickerMain");
         let wc = WNDCLASSEXW {
             cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
             style: 0,
@@ -913,7 +913,7 @@ pub fn run(ini_path: PathBuf, smoke: bool) -> i32 {
         form.base_client_h = (604.0 * form.f).round() as i32;
         form.layout = Layout::build(form.f);
         form.fonts = Fonts::new(form.f, form.dpi_f);
-        // 按客户区 740x604 * DPI 调整外框，保证与 C# 版 ClientSize 一致
+        // 按客户区 740x604 * DPI 调整外框，保持客户区尺寸一致
         let mut outer = make_rect(0, 0, (740.0 * form.f).round() as i32, (604.0 * form.f).round() as i32);
         AdjustWindowRectEx(&mut outer, WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, FALSE, 0);
         SetWindowPos(hwnd, ptr::null_mut(), 100, 100, outer.width(), outer.height(), 0x0002 | 0x0004);

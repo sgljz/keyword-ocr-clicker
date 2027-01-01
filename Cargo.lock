@@ -15,8 +15,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
-name = "gf_queue_helper_v2_rust"
-version = "2.0.0"
+name = "keyword_ocr_clicker"
+version = "1.2.0"
 dependencies = [
  "ort",
  "windows",

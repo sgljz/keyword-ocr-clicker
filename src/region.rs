@@ -158,7 +158,7 @@ impl RegionState {
             let bar_br = CreateSolidBrush(rgb(0, 0, 0));
             FillRect(dc, &make_rect(0, 0, self.w, 36), bar_br);
             DeleteObject(bar_br);
-            draw_text(dc, "拖动鼠标框选游戏内的系统喊话聊天区域（过滤后为空白的那块），松开确认；按 Esc 取消",
+            draw_text(dc, "拖动鼠标框选需要监听的文字区域（过滤后为空白的那块），松开确认；按 Esc 取消",
                 14, 0, self.w - 28, 36, 10.0, FW_NORMAL, false, rgb(255, 255, 255), DT_LEFT | DT_VCENTER);
         }
     }
@@ -196,7 +196,7 @@ pub fn select_region() -> Option<Region> {
     });
     unsafe {
         let hinst = GetModuleHandleW(ptr::null());
-        let cls = wide("GfQueueV2Region");
+        let cls = wide("KeywordClickerRegion");
         let wc = WNDCLASSEXW {
             cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
             style: 0,
@@ -210,7 +210,7 @@ pub fn select_region() -> Option<Region> {
         };
         RegisterClassExW(&wc);
         INIT_PARAM.with(|c| c.set(&mut *st as *mut RegionState as *mut c_void));
-        let hwnd = CreateWindowExW(WS_EX_TOPMOST, cls.as_ptr(), wide("框选系统喊话区域").as_ptr(),
+        let hwnd = CreateWindowExW(WS_EX_TOPMOST, cls.as_ptr(), wide("框选文字区域").as_ptr(),
             WS_POPUP | WS_VISIBLE, vs.x, vs.y, vs.w, vs.h,
             ptr::null_mut(), ptr::null_mut(), hinst, ptr::null_mut());
         if hwnd.is_null() { return None; }

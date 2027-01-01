@@ -14,23 +14,23 @@ use crate::ocr_win::WinOcrBridge;
 use crate::screen::{self, FrameSource, MemoryCanvas, ScreenCapture};
 use crate::win32::*;
 
-const KEYWORD_TEXT: &str = "攻防排队即将开始";
+const KEYWORD_TEXT: &str = "活动报名即将开始";
 const COLORS: [(u8, u8, u8); 4] = [(240, 238, 10), (255, 255, 255), (120, 255, 120), (255, 160, 40)];
 const BGS: [(u8, u8, u8); 3] = [(28, 32, 26), (60, 40, 20), (10, 10, 14)];
 const TEXTS: [&str; 3] = [
-    "系统公告：攻防排队即将开始，请侠士速速前往指定地点排队！",
-    "【系统】攻防排队即将开始",
-    "※ [12:00:01] 攻防排队即将开始，为公平起见，请侠士速速重新排队。",
+    "系统通知：活动报名即将开始，请尽快前往指定页面完成报名！",
+    "【通知】活动报名即将开始",
+    "※ [12:00:01] 活动报名即将开始，为公平起见，请参与者重新进入报名。",
 ];
 const NEGS: [&str; 8] = [
-    "系统公告：攻防活动即将开始，请侠士积极参加。",
-    "※ [12:00:01] 今日维护已完成，祝侠士游戏愉快。",
-    "【系统】攻防排队已经结束",
-    "帮会频道：晚上八点集合打攻防，记得上线",
-    "世界频道：出[五行石]盒子，大量便宜出",
-    "【系统】您的好友已上线",
-    "门派频道：有人一起打本吗",
-    "系统公告：排队即将结束，请未进入的侠士抓紧时间",
+    "系统通知：活动确认即将开始，请参与者积极参加。",
+    "※ [12:00:01] 今日任务已完成，祝使用愉快。",
+    "【通知】活动报名已经结束",
+    "交流群：晚上八点集合做任务，记得上线",
+    "交易频道：出[材料包]盒子，大量便宜出",
+    "【通知】您的好友已上线",
+    "讨论区：有人一起组队吗",
+    "系统通知：报名即将结束，请未进入的参与者抓紧时间",
 ];
 
 struct FrameImg {
@@ -239,7 +239,7 @@ fn build_dataset() -> Vec<Sample> {
     }
     // 换行（多行）正样本：关键字跨行拼接后命中
     for (fi, (face, weight)) in fonts.iter().enumerate() {
-        let lines = ["系统公告：攻防排队", "即将开始，请侠士速速", "前往指定地点排队！"];
+        let lines = ["系统通知：活动报名", "即将开始，请尽快前往", "指定页面完成报名！"];
         let img = render_text(&lines, face, *weight, 22, COLORS[fi % 4], BGS[fi % 3], 320);
         out.push(Sample {
             bgra: img.bgra, w: img.w, h: img.h, is_pos: true,
@@ -329,23 +329,23 @@ pub fn run() -> i32 {
 
     // ------------------------------------------------------------------ [1]
     sb.push_str("[1] 关键字匹配（忽略空格/标点）与疑似形近判定\r\n");
-    check(keyword::contains("攻 防 排 队 即 将 开 始 ！", KEYWORD_TEXT),
-        "空格分隔的 OCR 文本命中「攻防排队即将开始」", &mut sb);
+    check(keyword::contains("活 动 报 名 即 将 开 始 ！", KEYWORD_TEXT),
+        "空格分隔的 OCR 文本命中「活动报名即将开始」", &mut sb);
     check(keyword::contains("※ [01：24：03] 大 富 大 贵 之 人 ！", "大富大贵"),
         "含时间/图标文本命中「大富大贵」", &mut sb);
     check(!keyword::contains("今 天 你 找 到 喜 欢 的 才 子 了 么 ？", "大富大贵"),
         "无关文本不命中", &mut sb);
-    check(keyword::normalize("Abc，123！攻防") == "abc123攻防",
+    check(keyword::normalize("Abc，123！活动") == "abc123活动",
         "Normalize 去标点/小写", &mut sb);
     let nkw = keyword::normalize(KEYWORD_TEXT);
-    check(keyword::is_near_miss("系统公告：攻防排邦队即将开始", &nkw),
-        "误识「排邦队」判为疑似命中（触发复核而非直接点击）", &mut sb);
-    check(!keyword::is_near_miss("系统公告：攻防活动即将开始", &nkw),
-        "「攻防活动即将开始」不判为疑似命中（不触发复核）", &mut sb);
-    check(!keyword::is_near_miss("系统公告：排队即将结束", &nkw),
-        "「排队即将结束」不判为疑似命中", &mut sb);
-    check(keyword::min_window_distance("攻防排邦队即将开始", &nkw) == 1,
-        "「攻防排邦队即将开始」最小滑窗编辑距离 = 1", &mut sb);
+    check(keyword::is_near_miss("系统通知：活动报各即将开始", &nkw),
+        "误识「报各」判为疑似命中（触发复核而非直接点击）", &mut sb);
+    check(!keyword::is_near_miss("系统通知：活动确认即将开始", &nkw),
+        "「活动确认即将开始」不判为疑似命中（不触发复核）", &mut sb);
+    check(!keyword::is_near_miss("系统通知：报名即将结束", &nkw),
+        "「报名即将结束」不判为疑似命中", &mut sb);
+    check(keyword::min_window_distance("活动报各即将开始", &nkw) == 1,
+        "「活动报各即将开始」最小滑窗编辑距离 = 1", &mut sb);
 
     // ------------------------------------------------------------------ [2]
     sb.push_str("[2] 文字行带切分（亮像素行投影）\r\n");
@@ -354,17 +354,17 @@ pub fn run() -> i32 {
         "空背景不产生文字行带", &mut sb);
     let one = render_text(&[TEXTS[2]], "Microsoft YaHei", FW_BOLD, 24, COLORS[0], BGS[0], 760);
     let b1 = ocr::segment_bands(&one.bgra, one.w, one.h);
-    check(b1.len() == 1, &format!("单行公告切出 1 条行带（实际 {}）", b1.len()), &mut sb);
+    check(b1.len() == 1, &format!("单行文本切出 1 条行带（实际 {}）", b1.len()), &mut sb);
     if let Some(b) = b1.first() {
         check(b.x1 - b.x0 > 600 && b.y1 - b.y0 >= 28,
             &format!("行带覆盖整行文字（{}×{}）", b.x1 - b.x0, b.y1 - b.y0), &mut sb);
     }
-    let wrap = render_text(&["系统公告：攻防排队", "即将开始，请侠士速速", "前往指定地点排队！"],
+    let wrap = render_text(&["系统通知：活动报名", "即将开始，请尽快前往", "指定页面完成报名！"],
         "Microsoft YaHei", FW_BOLD, 22, COLORS[0], BGS[0], 320);
     let bw = ocr::segment_bands(&wrap.bgra, wrap.w, wrap.h);
-    check(bw.len() == 3, &format!("三行换行公告切出 3 条行带（实际 {}）", bw.len()), &mut sb);
+    check(bw.len() == 3, &format!("三行换行文本切出 3 条行带（实际 {}）", bw.len()), &mut sb);
     // 墨迹阈值 110 能覆盖模糊后的小字边缘（阈值 150 会截掉末字）
-    let dim_font = render_text(&["【系统】攻防排队即将开始"], "SimHei", FW_NORMAL, 16,
+    let dim_font = render_text(&["【通知】活动报名即将开始"], "SimHei", FW_NORMAL, 16,
         (255, 160, 40), (10, 10, 14), 16 * 12 + 60);
     let dim_blur = blur3(&dim_font.bgra, dim_font.w, dim_font.h);
     let bd = ocr::segment_bands(&dim_blur, dim_font.w, dim_font.h);
@@ -505,8 +505,8 @@ pub fn run() -> i32 {
     drop(win);
 
     // ------------------------------------------------------------------ [6]
-    sb.push_str("[6] 端到端延迟：合成公告帧 → 初筛 → OCR → 匹配 → 点击注入（真实监听流水线）\r\n");
-    let sig_text = "系统公告：攻防排队即将开始，请侠士速速前往指定地点排队！";
+    sb.push_str("[6] 端到端延迟：合成文本帧 → 初筛 → OCR → 匹配 → 点击注入（真实监听流水线）\r\n");
+    let sig_text = "系统通知：活动报名即将开始，请尽快前往指定页面完成报名！";
     let ann = render_text(&[sig_text], "Microsoft YaHei", FW_BOLD, 24, COLORS[0], BGS[0], 660);
     let blank_frame = fill_frame(ann.w as i32, ann.h as i32, BGS[0]);
     let ocr_shared = Arc::new(Mutex::new(ocr));

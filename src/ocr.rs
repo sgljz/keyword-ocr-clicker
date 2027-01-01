@@ -16,7 +16,7 @@ use ort::value::Tensor;
 use crate::keyword;
 
 const ORT_DLL_NAME: &str = "onnxruntime.dll";
-const TEMP_SUBDIR: &str = "GfQueueOcrV11";
+const TEMP_SUBDIR: &str = "KeywordClickerOcr";
 const ASSET_ORT_DLL: &[u8] = include_bytes!("../assets/onnxruntime.dll");
 const MODEL_FAST: &[u8] = include_bytes!("../assets/PP-OCRv6_rec_tiny.onnx");
 const MODEL_VERIFY: &[u8] = include_bytes!("../assets/ch_PP-OCRv4_rec_infer.onnx");

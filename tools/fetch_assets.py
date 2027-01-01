@@ -13,7 +13,7 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(ROOT, "assets")
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) gf-queue-helper-assets"
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) keyword-ocr-clicker-assets"
 
 ORT_ZIP_URL = "https://github.com/microsoft/onnxruntime/releases/download/v1.32.0/onnxruntime-win-x64-1.32.0.zip"
 ORT_ZIP_PREFIX = "onnxruntime-win-x64-1.32.0/"
